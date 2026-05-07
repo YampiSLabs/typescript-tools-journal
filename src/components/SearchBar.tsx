@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Search, X } from 'lucide-react';
 
 interface SearchBarProps {
   value: string;
@@ -30,7 +31,7 @@ export function SearchBar({
   return (
     <div className="relative" role="search">
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted">
-        🔍
+        <Search size={18} />
       </span>
       <input
         type="text"
@@ -51,7 +52,7 @@ export function SearchBar({
           className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
           aria-label="Limpiar búsqueda"
         >
-          ✕
+          <X size={18} />
         </button>
       )}
     </div>

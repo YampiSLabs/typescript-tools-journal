@@ -50,7 +50,7 @@ describe('SearchBar', () => {
   });
 
   it('renders the search icon', () => {
-    render(<SearchBar value="" onChange={() => {}} />);
-    expect(screen.getByText('🔍')).toBeInTheDocument();
+    const { container } = render(<SearchBar value="" onChange={() => {}} />);
+    expect(container.querySelector('.lucide-search')).toBeInTheDocument();
   });
 });
