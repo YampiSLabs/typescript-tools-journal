@@ -1,0 +1,231 @@
+[
+  {
+    "id": "2026-04-12-prompt-engineering-gpt4o",
+    "date": "2026-04-12",
+    "title": "Prompt Engineering con GPT-4o para extracción de entidades",
+    "summary": "Probé 4 estrategias de prompting para extraer entidades legales de textos en español. Few-shot con ejemplos negativos dio los mejores resultados.",
+    "body": "## Contexto\n\nNecesitaba extraer personas, fechas y montos de sentencias judiciales en español. El desafío principal era manejar nombres compuestos y abreviaturas legales.\n\n## Estrategias probadas\n\n1. **Zero-shot directo**: Extrae las entidades del siguiente texto...\n   - Precisión: 72%\n   - Fallaba con nombres compuestos como Juan María\n\n2. **Few-shot (3 ejemplos)**: Precisión 85%\n\n3. **Few-shot con ejemplos negativos**: Precisión 91%\n   - El modelo aprendía qué NO extraer\n\n4. **Chain-of-thought**: Precisión 88%\n   - Mejor explicabilidad pero más latencia\n\n## Conclusión\n\nFew-shot con negativos gana.",
+    "category": "prompts",
+    "tools": [
+      "GPT-4o",
+      "Python",
+      "LangChain"
+    ],
+    "models": [
+      "GPT-4o"
+    ],
+    "tags": [
+      "prompt-engineering",
+      "few-shot",
+      "extracción",
+      "español",
+      "NLP"
+    ],
+    "rating": 5,
+    "status": "published",
+    "lessons": [
+      "Ejemplos negativos mejoran más que añadir más ejemplos positivos",
+      "En español, los apellidos compuestos requieren ejemplos específicos",
+      "Chain-of-thought duplica latencia pero solo mejora ~3% precisión"
+    ],
+    "links": [
+      {
+        "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+        "label": "OpenAI Prompt Engineering Guide"
+      }
+    ]
+  },
+  {
+    "id": "2026-04-08-claude-3-opus-code-review",
+    "date": "2026-04-08",
+    "title": "Claude 3 Opus para revisión de código legacy",
+    "summary": "Evalué Claude 3 Opus revisando código legacy de una API REST en Node.js. El modelo detectó 3 vulnerabilidades potenciales que ESLint no captó.",
+    "body": "## Objetivo\n\nRevisar un codebase de 8 años con poca documentación y sin tests.\n\n## Hallazgos destacados\n\n- **SQL Injection potencial** en query builder dinámico\n- **Race condition** en manejo de sesiones\n- **Memory leak** en EventEmitter sin cleanup\n\n## Limitaciones\n\n- Confusion con convenciones de nomenclatura poco comunes\n- No pudo inferir intención de funciones sin comentarios\n\n## Recomendación\n\nÚtil para auditoría inicial. Complemento válido, no sustituto de revisión humana.",
+    "category": "models",
+    "tools": [
+      "Claude 3 Opus",
+      "Node.js",
+      "ESLint"
+    ],
+    "models": [
+      "Claude 3 Opus"
+    ],
+    "tags": [
+      "code-review",
+      "legacy",
+      "vulnerabilidades",
+      "seguridad"
+    ],
+    "rating": 4,
+    "status": "published",
+    "lessons": [
+      "LLMs complementan pero no sustituyen auditoría humana",
+      "Codebase sin tests requiere más contexto en prompts"
+    ],
+    "links": [
+      {
+        "url": "https://docs.anthropic.com/claude/docs",
+        "label": "Documentación Claude"
+      }
+    ]
+  },
+  {
+    "id": "2026-03-28-vitest-migration",
+    "date": "2026-03-28",
+    "title": "Migración de Jest a Vitest en proyecto React",
+    "summary": "Migré 340 tests de Jest a Vitest. Tiempo de ejecución redujo de 4.2min a 47s. Sin cambios en la lógica de tests.",
+    "body": "## Motivación\n\nJest estaba tomando demasiado tiempo en CI. El proyecto usa Vite como bundler, así que Vitest era la opción natural.\n\n## Proceso de migración\n\n1. **Instalación**: npm install -D vitest @vitest/ui\n2. **Configuración**: Crear vitest.config.ts\n3. **Actualizar imports**: import from vitest\n4. **Ajustar mocks**: syntax ligeramente diferente\n5. **Run tests**: verificar que todo pasa\n\n## Problemas encontrados\n\n- Timers mockeados: vi.useFakeTimers() vs jest.useFakeTimers()\n- Módulos ES: Algunos require() fallaban\n- Snapshot format diferente\n\n## Resultados\n\n- Tiempo local: 4.2min → 47s\n- Tiempo CI: 5.1min → 1.2min\n- Memoria: 890MB → 340MB",
+    "category": "tools",
+    "tools": [
+      "Vitest",
+      "Jest",
+      "React",
+      "Vite"
+    ],
+    "models": [],
+    "tags": [
+      "testing",
+      "vitest",
+      "jest",
+      "migración",
+      "performance"
+    ],
+    "rating": 5,
+    "status": "published",
+    "lessons": [
+      "Vitest es 5x más rápido que Jest en watch mode",
+      "Mock syntax diferente pero concepto idéntico"
+    ],
+    "links": [
+      {
+        "url": "https://vitest.dev/guide/",
+        "label": "Vitest Guide"
+      }
+    ]
+  },
+  {
+    "id": "2026-03-15-agent-planning-failures",
+    "date": "2026-03-15",
+    "title": "Agent autónomo falla en tareas multi-paso",
+    "summary": "Un agent basado en GPT-4 con herramientas de archivo falló en 3/5 tareas de refactorización. El problema: acumulación de errores de contexto.",
+    "body": "## Setup del agent\n\n- Modelo: GPT-4\n- Herramientas: read_file, write_file, grep, bash\n\n## Tareas probadas\n\n1. Extraer función utilitaria - Éxito\n2. Renombrar variables según convención - Éxito\n3. Mover archivo a carpeta correcta - Falló (path incorrecto)\n4. Actualizar imports en 12 archivos - Falló (inconsistente)\n5. Crear tests para función extraída - Falló (mock mal usado)\n\n## Análisis de fallos\n\n### Tarea 3: Path incorrecto\n- Agent usó path relativo en vez de absoluto\n- No verificó que carpeta existía\n\n### Tarea 4: Imports inconsistentes\n- Agent perdió pista de qué archivos ya actualizó\n\n## Conclusión\n\nAgents necesitan:\n1. State explícito entre pasos\n2. Verificación después de cada operación",
+    "category": "agents",
+    "tools": [
+      "GPT-4",
+      "Python",
+      "File tools"
+    ],
+    "models": [
+      "GPT-4"
+    ],
+    "tags": [
+      "agents",
+      "autonomous",
+      "limitations",
+      "planning",
+      "errors"
+    ],
+    "rating": 2,
+    "status": "draft",
+    "lessons": [
+      "Agents fallan en tareas que requieren contexto acumulativo",
+      "State tracking explícito es crítico para tareas multi-paso"
+    ],
+    "links": []
+  },
+  {
+    "id": "2026-02-20-rag-pipeline-discarded",
+    "date": "2026-02-20",
+    "title": "RAG pipeline para documentación técnica — DESCARTADO",
+    "summary": "Implementé un pipeline RAG para buscar en docs técnicas. Abandoné el enfoque: precisión 34% vs búsqueda keyword 78%.",
+    "body": "## Intento: RAG para docs técnicas\n\n### Arquitectura probada\n- Embeddings: text-embedding-3-small\n- Vector DB: Chroma\n- Chunk size: 512 tokens\n\n### Resultados\n\n- Pregunta concreta: RAG 45% vs Keyword 82%\n- Concepto general: RAG 28% vs Keyword 71%\n- Error específico: RAG 31% vs Keyword 80%\n\n### Por qué falló\n\n1. Docs técnicas son densas: chunk de 512 pierde contexto\n2. Términos específicos: embeddings no capturan jerga del dominio\n\n## Decisión\n\nDescartado. Búsqueda keyword + BM25 es más efectivo.",
+    "category": "discards",
+    "tools": [
+      "Chroma",
+      "OpenAI embeddings",
+      "Python"
+    ],
+    "models": [
+      "text-embedding-3-small"
+    ],
+    "tags": [
+      "rag",
+      "embeddings",
+      "search",
+      "discarded",
+      "documentation"
+    ],
+    "rating": 1,
+    "status": "archived",
+    "lessons": [
+      "RAG no es universal para búsqueda precisa",
+      "Embedding de docs técnicas requiere dominio específico"
+    ],
+    "links": []
+  },
+  {
+    "id": "2026-02-10-workflow-git-branch-agent",
+    "date": "2026-02-10",
+    "title": "Workflow automatizado para code review con agent",
+    "summary": "Creé un workflow donde un agent revisa PRs, deja comentarios estructurados y clasifica issues por severidad. Integración con GitHub Actions.",
+    "body": "## Arquitectura del workflow\n\nPR abierto → GitHub Action → Agent (GPT-4) → Review comments → Labels → Summary\n\n## Implementación\n\n### Trigger\n\non: pull_request_review\njobs:\n  review:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Run code review agent\n        run: node review-agent.js\n\n### Agent prompt\n\n- Analiza diff\n- Identifica issues de seguridad, performance, legibilidad\n- Clasifica severidad\n\n## Resultados (primer mes)\n\n- 47 PRs procesados\n- 156 comentarios generados\n- Precisión de clasificación: 89%\n\n## Issues encontrados\n\n- Agent a veces mal clasifica severidad\n- Comments en inglés aunque repo es español",
+    "category": "workflows",
+    "tools": [
+      "GitHub Actions",
+      "GPT-4",
+      "Node.js"
+    ],
+    "models": [
+      "GPT-4"
+    ],
+    "tags": [
+      "automation",
+      "code-review",
+      "github-actions",
+      "workflow"
+    ],
+    "rating": 4,
+    "status": "published",
+    "lessons": [
+      "Agents para PR review reducen carga cognitiva",
+      "Clasificación de severidad requiere ejemplos específicos"
+    ],
+    "links": [
+      {
+        "url": "https://docs.github.com/en/actions",
+        "label": "GitHub Actions Docs"
+      }
+    ]
+  },
+  {
+    "id": "2026-01-25-context-window-llm",
+    "date": "2026-01-25",
+    "title": "Context window management para LLMs",
+    "summary": "Aprendí que gestionar el context window es tan importante como el prompt. Técnicas: truncation, summarization, semantic chunking.",
+    "body": "## El problema del context window\n\nLLMs tienen límite de tokens. 128k parece mucho hasta que cargas 5k líneas de código + 20 archivos de docs.\n\n## Estrategias de management\n\n### 1. Truncation\nMantener primeros y últimos mensajes, descartar los del medio.\n- Rápido pero pierde contexto del medio\n\n### 2. Summarization\nResumir mensajes antiguos con el propio LLM.\n- Mantiene overview pero pierde detalle\n\n### 3. Semantic chunking\nDividir por headers, funciones, o conceptos.\n- Mejor para retrieval posterior\n\n## Recomendaciones\n\n- Chat simple: Truncation\n- Análisis de codebase: Semantic chunking\n- Conversación larga: Summarization\n\n## Límites actuales\n\n- GPT-4o: 128k\n- Claude 3.5 Sonnet: 200k\n- Gemini 1.5: 1M\n\n## Conclusión\n\nNo existe estrategia universal. Evaluar según tipo de contenido y task.",
+    "category": "learnings",
+    "tools": [
+      "GPT-4o",
+      "Claude 3.5 Sonnet",
+      "Python"
+    ],
+    "models": [
+      "GPT-4o",
+      "Claude 3.5 Sonnet",
+      "Gemini 1.5"
+    ],
+    "tags": [
+      "context-window",
+      "llm",
+      "optimization",
+      "tokens"
+    ],
+    "rating": 4,
+    "status": "published",
+    "lessons": [
+      "Context window management es skill crítico para LLM apps",
+      "Modelos con mayor context window no resuelven el problema de fondo"
+    ],
+    "links": []
+  }
+]
